@@ -9,6 +9,7 @@
 * {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -19,6 +20,7 @@ body {
   align-items: center;
   justify-content: center;
 }
+
 .login-box {
   width: 92%;
   max-width: 400px;
@@ -28,20 +30,36 @@ body {
   border-radius: 20px;
   box-shadow: 0 15px 50px #0005;
 }
+
+.logo {
+  width: 65px;
+  height: 65px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: #2563eb;
+  font-size: 30px;
+  font-weight: bold;
+}
+
 h1 {
   text-align: center;
   color: #38bdf8;
   font-size: 26px;
 }
+
 p {
   text-align: center;
   color: #94a3b8;
 }
+
 label {
   display: block;
   margin-top: 20px;
   font-size: 14px;
 }
+
 input {
   width: 100%;
   padding: 15px;
@@ -52,6 +70,7 @@ input {
   color: white;
   font-size: 15px;
 }
+
 button {
   width: 100%;
   padding: 15px;
@@ -64,44 +83,141 @@ button {
   font-weight: bold;
   cursor: pointer;
 }
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#message {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
 .footer {
   margin-top: 25px;
   font-size: 12px;
 }
 </style>
 </head>
+
 <body>
 
 <div class="login-box">
+
+  <div class="logo">A</div>
+
   <h1>ADBUILDAGENCY</h1>
   <p>Smart Tracking System</p>
+  <p>Admin Login</p>
 
   <form id="loginForm">
+
     <label for="email">Admin Email</label>
-    <input id="email" type="email"
-      placeholder="Enter email" required>
+
+    <input id="email"
+      type="email"
+      placeholder="Enter your email"
+      autocomplete="username"
+      required>
 
     <label for="password">Password</label>
-    <input id="password" type="password"
-      placeholder="Enter password" required>
 
-    <button type="submit">Secure Login</button>
+    <input id="password"
+      type="password"
+      placeholder="Enter your password"
+      autocomplete="current-password"
+      required>
+
+    <button id="loginButton" type="submit">
+      Secure Login
+    </button>
+
   </form>
 
-  <p id="message"></p>
+  <p id="message" role="status"></p>
 
   <p class="footer">
     © 2026 Adbuildagency
   </p>
+
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-document.getElementById("loginForm")
-.addEventListener("submit", function(e) {
+
+// SUPABASE CONNECTION
+
+const SUPABASE_URL = "https://fcjkcdwrofpcehbkciwz.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ijrCRASeh4LAZTUE10JgEA_kcjy_0LU";
+
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const button = document.getElementById("loginButton");
+
+let supabaseClient;
+
+try {
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+} catch (error) {
+  message.style.color = "#ef4444";
+  message.textContent = "Supabase configuration required.";
+  button.disabled = true;
+}
+
+form.addEventListener("submit", async function(e) {
+
   e.preventDefault();
-  document.getElementById("message").textContent =
-    "Authentication setup pending.";
+
+  if (!supabaseClient) return;
+
+  const email =
+    document.getElementById("email").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+  button.disabled = true;
+  button.textContent = "Logging in...";
+
+  message.style.color = "#94a3b8";
+  message.textContent = "Verifying your account...";
+
+  try {
+
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+    if (error) throw error;
+
+    message.style.color = "#22c55e";
+    message.textContent = "Login Successful!";
+
+    document.getElementById("password").value = "";
+
+  } catch (error) {
+
+    message.style.color = "#ef4444";
+    message.textContent =
+      error.message || "Login failed.";
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Secure Login";
+
+  }
+
 });
+
 </script>
 
 </body>
