@@ -1,1 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adbuildagency Dashboard</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{
+box-sizing:border-box;
+}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#080f20;
+color:#fff;
+}
+.sidebar{
+width:240px;
+height:100vh;
+position:fixed;
+background:#111c30;
+padding:22px;
+border-right:1px solid #26354d;
+}
+.logo{
+color:#38bdf8;
+font-size:20px;
+font-weight:bold;
+margin-bottom:8px;
+}
+.subtitle{
+color:#94a3b8;
+font-size:12px;
+margin-bottom:35px;
+}
+.menu{
+display:block;
+width:100%;
+padding:14px;
+margin:8px 0;
+background:transparent;
+color:#cbd5e1;
+border:0;
+border-radius:8px;
+text-align:left;
+cursor:pointer;
+font-size:15px;
+}
+.menu:hover,.active{
+background:#2563eb;
+color:white;
+}
+.main{
+margin-left:240px;
+padding:30px;
+}
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+}
+h1{
+font-size:26px;
+}
+.status{
+color:#38bdf8;
+font-size:13px;
+}
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+gap:18px;
+margin:25px 0;
+}
+.card{
+background:#111c30;
+border:1px solid #26354d;
+padding:24px;
+border-radius:14px;
+}
+.card h3{
+font-size:14px;
+color:#94a3b8;
+}
+.number{
+font-size:34px;
+font-weight:bold;
+color:#38bdf8;
+}
+.panel{
+background:#111c30;
+padding:24px;
+border:1px solid #26354d;
+border-radius:14px;
+margin-top:20px;
+overflow:auto;
+}
+table{
+width:100%;
+border-collapse:collapse;
+min-width:500px;
+}
+th,td{
+text-align:left;
+padding:15px;
+border-bottom:1px solid #26354d;
+}
+th{
+color:#94a3b8;
+font-size:13px;
+}
+button.primary{
+background:#2563eb;
+color:white;
+padding:13px 20px;
+border:0;
+border-radius:8px;
+cursor:pointer;
+}
+.notice{
+color:#94a3b8;
+line-height:1.7;
+}
+.section{
+display:none;
+}
+.section.show{
+display:block;
+}
+#app{
+display:none;
+}
+#loading{
+text-align:center;
+padding:50px;
+}
+@media(max-width:700px){
+.sidebar{
+position:relative;
+width:100%;
+height:auto;
+}
+.main{
+margin-left:0;
+padding:16px;
+}
+.menu{
+display:inline-block;
+width:auto;
+font-size:12px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">Checking login...</div>
+
+<div id="app">
+
+<aside class="sidebar">
+
+<div class="logo">ADBUILDAGENCY</div>
+<div class="subtitle">SMART TRACKING SYSTEM</div>
+
+<button class="menu active"
+onclick="showPage('overview',this)">
+Dashboard
+</button>
+
+<button class="menu"
+onclick="showPage('clients',this)">
+Clients
+</button>
+
+<button class="menu"
+onclick="showPage('telegram',this)">
+Telegram Tracking
+</button>
+
+<button class="menu"
+onclick="showPage('meta',this)">
+Meta Conversions
+</button>
+
+<button class="menu"
+onclick="showPage('settings',this)">
+Settings
+</button>
+
+<button class="menu"
+style="color:#f87171"
+onclick="logout()">
+Logout
+</button>
+
+</aside>
+
+<main class="main">
+
+<div class="header">
+<h1>Tracking Dashboard</h1>
+<span class="status">● Setup Mode</span>
+</div>
+
+<p id="adminEmail"></p>
+
+<section id="overview" class="section show">
+
+<div class="cards">
+
+<div class="card">
+<h3>Total Clients</h3>
+<div class="number">—</div>
+</div>
+
+<div class="card">
+<h3>Total Clicks</h3>
+<div class="number">—</div>
+</div>
+
+<div class="card">
+<h3>Telegram Join Requests</h3>
+<div class="number">—</div>
+</div>
+
+<div class="card">
+<h3>Meta Conversions</h3>
+<div class="number">—</div>
+</div>
+
+</div>
+
+<div class="panel">
+<h2>Client Overview</h2>
+
+<table>
+<thead>
+<tr>
+<th>Client</th>
+<th>Clicks</th>
+<th>Requests</th>
+<th>Conversions</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td colspan="5">
+No live data connected yet.
+</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</section>
+
+<section id="clients" class="section">
+<div class="panel">
+<h2>Client Management</h2>
+
+<button class="primary"
+onclick="alert('Client database setup pending')">
++ Add New Client
+</button>
+
+<p class="notice">
+Client database connection pending.
+</p>
+</div>
+</section>
+
+<section id="telegram" class="section">
+<div class="panel">
+<h2>Telegram Tracking</h2>
+<p class="notice">
+Live join request reporting setup pending.
+</p>
+</div>
+</section>
+
+<section id="meta" class="section">
+<div class="panel">
+<h2>Meta Conversion Tracking</h2>
+<p class="notice">
+Client-wise Pixel and Conversion API
+reporting setup pending.
+</p>
+</div>
+</section>
+
+<section id="settings" class="section">
+<div class="panel">
+<h2>System Settings</h2>
+<p>Platform: Adbuildagency Tracker</p>
+<p>Authentication: Supabase</p>
+<p>Backend: Cloudflare Worker</p>
+<p>Version: 1.0</p>
+</div>
+</section>
+
+</main>
+</div>
+
+<script>
+
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+
+const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
+
+let supabaseClient;
+
+async function checkLogin(){
+
+try{
+
+supabaseClient = supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+const {data,error} =
+await supabaseClient.auth.getUser();
+
+if(error || !data.user){
+window.location.replace("./index.html");
+return;
+}
+
+document.getElementById("adminEmail")
+.textContent = data.user.email;
+
+document.getElementById("loading")
+.style.display = "none";
+
+document.getElementById("app")
+.style.display = "block";
+
+}catch(error){
+
+document.getElementById("loading")
+.textContent = "Connection error: " + error.message;
+
+}
+
+}
+
+function showPage(page,button){
+
+document.querySelectorAll(".section")
+.forEach(section=>{
+section.classList.remove("show");
+});
+
+document.getElementById(page)
+.classList.add("show");
+
+document.querySelectorAll(".menu")
+.forEach(item=>{
+item.classList.remove("active");
+});
+
+button.classList.add("active");
+
+}
+
+async function logout(){
+
+const {error} =
+await supabaseClient.auth.signOut();
+
+if(error){
+alert(error.message);
+return;
+}
+
+window.location.replace("./index.html");
+
+}
+
+checkLogin();
+
+</script>
+
+</body>
+</html>
