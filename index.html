@@ -200,7 +200,13 @@ form.addEventListener("submit", async function(e) {
 
     message.style.color = "#22c55e";
     message.textContent = "Login Successful!";
-window.location.href = "./dashboard.html";
+
+    if (data.user.id === "b7bcfa03-00d3-4e00-bcf6-185ee07b7ca5") {
+    window.location.replace("./dashboard.html");
+} else {
+    window.location.replace("./client.html");
+}
+    
     document.getElementById("password").value = "";
 
   } catch (error) {
