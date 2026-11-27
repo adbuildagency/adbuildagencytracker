@@ -9,6 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+
 *{
 box-sizing:border-box;
 }
@@ -27,6 +28,7 @@ position:fixed;
 background:#111c30;
 padding:22px;
 border-right:1px solid #26354d;
+overflow:auto;
 }
 
 .logo{
@@ -143,6 +145,27 @@ border-radius:8px;
 cursor:pointer;
 }
 
+button:disabled{
+opacity:0.5;
+cursor:not-allowed;
+}
+
+input{
+width:100%;
+padding:14px;
+margin-bottom:14px;
+background:#080f20;
+color:white;
+border:1px solid #334155;
+border-radius:8px;
+outline:none;
+font-size:15px;
+}
+
+input:focus{
+border-color:#38bdf8;
+}
+
 .notice{
 color:#94a3b8;
 line-height:1.7;
@@ -171,6 +194,11 @@ font-size:13px;
 overflow-wrap:anywhere;
 }
 
+#clientMessage{
+font-size:14px;
+margin-top:15px;
+}
+
 @media(max-width:700px){
 
 .sidebar{
@@ -190,7 +218,21 @@ width:auto;
 font-size:12px;
 }
 
+.cards{
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:10px;
 }
+
+.card{
+padding:16px;
+}
+
+.number{
+font-size:26px;
+}
+
+}
+
 </style>
 </head>
 
@@ -254,19 +296,25 @@ Connecting...
 </span>
 
 <button class="primary"
-onclick="loadLiveData()">
+onclick="refreshAll()">
 Refresh Data
 </button>
 
 </div>
 
 <p id="adminEmail"></p>
-
 <p id="lastUpdated"></p>
+
+<!-- DASHBOARD -->
 
 <section id="overview" class="section show">
 
 <div class="cards">
+
+<div class="card">
+<h3>Total Clients</h3>
+<div class="number" id="totalClients">—</div>
+</div>
 
 <div class="card">
 <h3>Tracked Channels</h3>
@@ -307,6 +355,12 @@ Refresh Data
 <tbody>
 
 <tr>
+<td>Registered Clients</td>
+<td id="tableClients">—</td>
+<td id="clientsStatus">Waiting</td>
+</tr>
+
+<tr>
 <td>Telegram Channels</td>
 <td id="tableChannels">—</td>
 <td id="channelStatus">Waiting</td>
@@ -331,6 +385,111 @@ Refresh Data
 </tr>
 
 </tbody>
+</table>
+
+</div>
+</section>
+
+<!-- CLIENT MANAGEMENT -->
+
+<section id="clients" class="section">
+
+<div class="cards">
+
+<div class="card">
+<h3>Total Clients</h3>
+<div class="number" id="clientCount">—</div>
+</div>
+
+<div class="card">
+<h3>Active Clients</h3>
+<div class="number" id="activeClients">—</div>
+</div>
+
+<div class="card">
+<h3>Inactive Clients</h3>
+<div class="number" id="inactiveClients">—</div>
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Add New Client</h2>
+
+<form id="clientForm"
+onsubmit="addClient(event)">
+
+<label for="clientName">Client Name</label>
+
+<input
+id="clientName"
+type="text"
+placeholder="Enter Client Name"
+maxlength="100"
+required>
+
+<label for="clientEmail">Client Email</label>
+
+<input
+id="clientEmail"
+type="email"
+placeholder="Enter Client Email"
+maxlength="254"
+required>
+
+<button class="primary" type="submit">
++ Add New Client
+</button>
+
+</form>
+
+<p id="clientMessage" role="status"></p>
+
+<p class="notice">
+Adding a client creates a database record.
+Client login and individual tracking setup
+are not enabled yet.
+</p>
+
+</div>
+
+<div class="panel">
+
+<h2>All Clients</h2>
+
+<input
+id="clientSearch"
+type="search"
+placeholder="Search Client Name or Email"
+oninput="renderClients()">
+
+<button class="primary"
+onclick="loadClients()">
+Refresh Clients
+</button>
+
+<p id="clientListMessage"></p>
+
+<table>
+
+<thead>
+<tr>
+<th>Client Name</th>
+<th>Email</th>
+<th>Status</th>
+<th>Created Date</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="clientList">
+
+<tr>
+<td colspan="5">Loading clients...</td>
+</tr>
+
+</tbody>
 
 </table>
 
@@ -338,25 +497,7 @@ Refresh Data
 
 </section>
 
-<section id="clients" class="section">
-
-<div class="panel">
-
-<h2>Client Management</h2>
-
-<button class="primary"
-onclick="alert('Client management setup pending')">
-+ Add New Client
-</button>
-
-<p class="notice">
-Individual client accounts and dashboards
-will be available after client database setup.
-</p>
-
-</div>
-
-</section>
+<!-- TELEGRAM TRACKING -->
 
 <section id="telegram" class="section">
 
@@ -379,13 +520,15 @@ will be available after client database setup.
 </div>
 
 <p class="notice">
-Join requests are counted from recorded
-Telegram events, not approved memberships.
+Join requests are recorded Telegram events,
+not approved memberships or unique members.
 </p>
 
 </div>
 
 </section>
+
+<!-- META CONVERSIONS -->
 
 <section id="meta" class="section">
 
@@ -401,7 +544,7 @@ Telegram events, not approved memberships.
 </div>
 
 <div class="card">
-<h3>Tracked Clicks Not Marked Sent</h3>
+<h3>Clicks Not Marked Sent</h3>
 <div class="number" id="metaPending">—</div>
 </div>
 
@@ -416,6 +559,8 @@ This is not Meta Ads Manager attribution data.
 
 </section>
 
+<!-- SETTINGS -->
+
 <section id="settings" class="section">
 
 <div class="panel">
@@ -423,48 +568,81 @@ This is not Meta Ads Manager attribution data.
 <h2>System Settings</h2>
 
 <p>Platform: Adbuildagency Tracker</p>
-
 <p>Authentication: Supabase</p>
-
 <p>Backend: Cloudflare Worker</p>
-
 <p>Hosting: Vercel</p>
-
 <p>Auto Refresh: 15 Seconds</p>
-
-<p>Version: 1.1</p>
-
+<p>Version: 1.2</p>
 <p>Access: Administrator Only</p>
+
+<p class="notice">
+Client status currently controls the database
+record only. Individual tracking access
+will be implemented separately.
+</p>
 
 </div>
 
 </section>
 
 </main>
-
 </div>
 
 <script>
 
 /* SUPABASE CONFIGURATION */
 
-const SUPABASE_URL = "https://fcjkcdwrofpcehbkciwz.supabase.co";
+const SUPABASE_URL =
+"https://fcjkcdwrofpcehbkciwz.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_ijrCRASeh4LAZTUE10JgEA_kcjy_0LU";
+const SUPABASE_KEY =
+"sb_publishable_ijrCRASeh4LAZTUE10JgEA_kcjy_0LU";
 
 const ADMIN_ID =
 "b7bcfa03-00d3-4e00-bcf6-185ee07b7ca5";
 
 let supabaseClient;
-
 let refreshTimer;
-
-let loadingData = false;
-
 let authorized = false;
+let loadingData = false;
+let loadingClients = false;
+let allClients = [];
 
 
-/* SECURE ADMIN LOGIN */
+/* HELPER FUNCTIONS */
+
+function setText(id,value){
+
+const element = document.getElementById(id);
+
+if(element){
+element.textContent = value;
+}
+
+}
+
+function setStatus(id,message,color){
+
+const element = document.getElementById(id);
+
+if(element){
+element.textContent = message;
+element.style.color = color;
+}
+
+}
+
+function errorMessage(error){
+
+return error?.message ||
+error?.details ||
+error?.code ||
+"Unknown connection error";
+
+}
+
+
+/* ADMIN LOGIN */
 
 async function checkLogin(){
 
@@ -481,15 +659,16 @@ await supabaseClient.auth.getUser();
 if(error || !data.user){
 
 window.location.replace("./index.html");
-
 return;
 
 }
 
 if(data.user.id !== ADMIN_ID){
 
-document.getElementById("loading")
-.textContent = "Access Denied: Administrator Only";
+setText(
+"loading",
+"Access Denied: Administrator Only"
+);
 
 return;
 
@@ -497,8 +676,10 @@ return;
 
 authorized = true;
 
-document.getElementById("adminEmail")
-.textContent = "Admin: " + data.user.email;
+setText(
+"adminEmail",
+"Admin: " + data.user.email
+);
 
 document.getElementById("loading")
 .style.display = "none";
@@ -506,36 +687,60 @@ document.getElementById("loading")
 document.getElementById("app")
 .style.display = "block";
 
-await loadLiveData();
+supabaseClient.auth.onAuthStateChange(
+(event,session)=>{
 
-refreshTimer = setInterval(loadLiveData,15000);
+if(event === "SIGNED_OUT" ||
+!session ||
+session.user.id !== ADMIN_ID){
+
+authorized = false;
+
+clearInterval(refreshTimer);
+
+document.getElementById("app")
+.style.display = "none";
+
+window.location.replace("./index.html");
+
+}
+
+});
+
+await refreshAll();
+
+refreshTimer = setInterval(
+refreshAll,
+15000
+);
 
 }catch(error){
 
-document.getElementById("loading")
-.textContent = "Connection Error: " + error.message;
+setText(
+"loading",
+"Connection Error: " + errorMessage(error)
+);
 
 }
 
 }
 
 
-/* UPDATE DASHBOARD TEXT */
+/* REFRESH ALL DATA */
 
-function setText(id,value){
+async function refreshAll(){
 
-const element = document.getElementById(id);
+if(!authorized) return;
 
-if(element){
-
-element.textContent = value;
+await Promise.allSettled([
+loadLiveData(),
+loadClients()
+]);
 
 }
 
-}
 
-
-/* LIVE SUPABASE DATA */
+/* LIVE TRACKING DATA */
 
 async function loadLiveData(){
 
@@ -543,11 +748,11 @@ if(!authorized || loadingData) return;
 
 loadingData = true;
 
-const status = document.getElementById("status");
-
-status.textContent = "Refreshing...";
-
-status.style.color = "#38bdf8";
+setStatus(
+"status",
+"Refreshing...",
+"#38bdf8"
+);
 
 try{
 
@@ -579,52 +784,30 @@ channels,clicks,joins,conversions
 ]){
 
 if(result.error){
-
 throw result.error;
-
 }
 
 }
+
+if(!authorized) return;
 
 const channelCount = channels.count ?? 0;
-
 const clickCount = clicks.count ?? 0;
-
 const joinCount = joins.count ?? 0;
-
 const conversionCount = conversions.count ?? 0;
 
-
-/* DASHBOARD COUNTS */
-
 setText("totalChannels",channelCount);
-
 setText("totalClicks",clickCount);
-
 setText("totalJoins",joinCount);
-
 setText("totalConversions",conversionCount);
 
-
-/* TABLE COUNTS */
-
 setText("tableChannels",channelCount);
-
 setText("tableClicks",clickCount);
-
 setText("tableJoins",joinCount);
-
 setText("tableConversions",conversionCount);
 
-
-/* TELEGRAM REPORT */
-
 setText("telegramChannels",channelCount);
-
 setText("telegramJoins",joinCount);
-
-
-/* META REPORT */
 
 setText("metaSent",conversionCount);
 
@@ -633,40 +816,36 @@ setText(
 Math.max(0,clickCount-conversionCount)
 );
 
-
-/* CONNECTION STATUS */
-
-const statusIds = [
+[
 "channelStatus",
 "clickStatus",
 "joinStatus",
 "metaStatus"
-];
+].forEach(id=>{
 
-statusIds.forEach(id=>{
-
-const element = document.getElementById(id);
-
-element.textContent = "Connected";
-
-element.style.color = "#22c55e";
+setStatus(id,"Connected","#22c55e");
 
 });
 
-status.textContent = "● Database Connected";
-
-status.style.color = "#22c55e";
+setStatus(
+"status",
+"● Tracking Database Connected",
+"#22c55e"
+);
 
 setText(
 "lastUpdated",
-"Last Updated: " + new Date().toLocaleString()
+"Last Updated: " +
+new Date().toLocaleString()
 );
 
 }catch(error){
 
-status.textContent = "● Data Error: " + error.message;
-
-status.style.color = "#ef4444";
+setStatus(
+"status",
+"● Data Error: " + errorMessage(error),
+"#ef4444"
+);
 
 [
 "channelStatus",
@@ -675,10 +854,7 @@ status.style.color = "#ef4444";
 "metaStatus"
 ].forEach(id=>{
 
-setText(id,"Refresh Failed");
-
-document.getElementById(id)
-.style.color = "#ef4444";
+setStatus(id,"Refresh Failed","#ef4444");
 
 });
 
@@ -687,6 +863,340 @@ console.error(error);
 }finally{
 
 loadingData = false;
+
+}
+
+}
+
+
+/* ADD NEW CLIENT */
+
+async function addClient(event){
+
+event.preventDefault();
+
+if(!authorized) return;
+
+const form =
+document.getElementById("clientForm");
+
+const button =
+form.querySelector("button");
+
+const name =
+document.getElementById("clientName")
+.value.trim();
+
+const email =
+document.getElementById("clientEmail")
+.value.trim().toLowerCase();
+
+if(!name || !email){
+
+setStatus(
+"clientMessage",
+"Please enter client name and email.",
+"#ef4444"
+);
+
+return;
+
+}
+
+button.disabled = true;
+
+setStatus(
+"clientMessage",
+"Adding Client...",
+"#38bdf8"
+);
+
+try{
+
+const {error} =
+await supabaseClient
+.from("clients")
+.insert({
+
+client_name:name,
+email:email,
+status:"active"
+
+});
+
+if(error) throw error;
+
+setStatus(
+"clientMessage",
+"Client Added Successfully!",
+"#22c55e"
+);
+
+form.reset();
+
+await loadClients();
+
+}catch(error){
+
+setStatus(
+"clientMessage",
+error.code === "23505"
+? "This email is already registered."
+: errorMessage(error),
+"#ef4444"
+);
+
+}finally{
+
+button.disabled = false;
+
+}
+
+}
+
+
+/* LOAD CLIENT LIST */
+
+async function loadClients(){
+
+if(!authorized || loadingClients) return;
+
+loadingClients = true;
+
+try{
+
+const pageSize = 500;
+let offset = 0;
+let records = [];
+
+while(true){
+
+const {data,error} =
+await supabaseClient
+.from("clients")
+.select(
+"id,client_name,email,status,created_at"
+)
+.order("created_at",{ascending:false})
+.order("id",{ascending:false})
+.range(offset,offset+pageSize-1);
+
+if(error) throw error;
+
+records.push(...data);
+
+if(data.length < pageSize) break;
+
+offset += data.length;
+
+}
+
+if(!authorized) return;
+
+allClients = records;
+
+const total = allClients.length;
+
+const active = allClients.filter(
+client=>client.status === "active"
+).length;
+
+const inactive = allClients.filter(
+client=>client.status === "inactive"
+).length;
+
+setText("totalClients",total);
+setText("tableClients",total);
+setText("clientCount",total);
+setText("activeClients",active);
+setText("inactiveClients",inactive);
+
+setStatus(
+"clientsStatus",
+"Connected",
+"#22c55e"
+);
+
+setText("clientListMessage","");
+
+renderClients();
+
+}catch(error){
+
+setStatus(
+"clientsStatus",
+"Refresh Failed",
+"#ef4444"
+);
+
+setStatus(
+"clientListMessage",
+errorMessage(error),
+"#ef4444"
+);
+
+}finally{
+
+loadingClients = false;
+
+}
+
+}
+
+
+/* SEARCH AND DISPLAY CLIENTS */
+
+function renderClients(){
+
+const list =
+document.getElementById("clientList");
+
+const search =
+document.getElementById("clientSearch")
+.value.trim().toLowerCase();
+
+const filtered = allClients.filter(client=>
+
+(client.client_name || "")
+.toLowerCase().includes(search)
+
+||
+
+(client.email || "")
+.toLowerCase().includes(search)
+
+);
+
+list.replaceChildren();
+
+if(!filtered.length){
+
+const row = list.insertRow();
+const cell = row.insertCell();
+
+cell.colSpan = 5;
+cell.textContent = "No clients found.";
+
+return;
+
+}
+
+filtered.forEach(client=>{
+
+const row = list.insertRow();
+
+row.insertCell().textContent =
+client.client_name;
+
+row.insertCell().textContent =
+client.email || "—";
+
+const statusCell = row.insertCell();
+
+statusCell.textContent =
+client.status;
+
+statusCell.style.color =
+client.status === "active"
+? "#22c55e"
+: "#ef4444";
+
+row.insertCell().textContent =
+client.created_at
+? new Date(client.created_at)
+.toLocaleDateString()
+: "—";
+
+const actionCell = row.insertCell();
+
+const button =
+document.createElement("button");
+
+button.className = "primary";
+
+button.textContent =
+client.status === "active"
+? "Deactivate"
+: "Activate";
+
+button.style.background =
+client.status === "active"
+? "#b91c1c"
+: "#15803d";
+
+button.onclick = ()=>{
+
+updateClientStatus(
+client.id,
+client.status,
+button
+);
+
+};
+
+actionCell.appendChild(button);
+
+});
+
+}
+
+
+/* ACTIVE / INACTIVE CLIENT */
+
+async function updateClientStatus(
+id,currentStatus,button
+){
+
+if(!authorized) return;
+
+const newStatus =
+currentStatus === "active"
+? "inactive"
+: "active";
+
+const confirmed = confirm(
+"Change client status to " + newStatus + "?"
+);
+
+if(!confirmed) return;
+
+button.disabled = true;
+
+try{
+
+const {data,error} =
+await supabaseClient
+.from("clients")
+.update({status:newStatus})
+.eq("id",id)
+.select("id,status")
+.single();
+
+if(error) throw error;
+
+if(!data) throw new Error(
+"Client status was not updated."
+);
+
+setStatus(
+"clientListMessage",
+"Client Status Updated!",
+"#22c55e"
+);
+
+await loadClients();
+
+}catch(error){
+
+setStatus(
+"clientListMessage",
+errorMessage(error),
+"#ef4444"
+);
+
+}finally{
+
+button.disabled = false;
 
 }
 
@@ -716,6 +1226,12 @@ item.classList.remove("active");
 
 button.classList.add("active");
 
+if(page === "clients"){
+
+loadClients();
+
+}
+
 }
 
 
@@ -728,8 +1244,7 @@ await supabaseClient.auth.signOut();
 
 if(error){
 
-alert(error.message);
-
+alert(errorMessage(error));
 return;
 
 }
