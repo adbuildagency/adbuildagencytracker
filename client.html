@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Adbuildagency Client Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#080f20;
+color:white;
+}
+
+.header{
+background:#111c30;
+padding:22px;
+border-bottom:1px solid #26354d;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+flex-wrap:wrap;
+}
+
+.logo{
+font-size:22px;
+font-weight:bold;
+color:#38bdf8;
+}
+
+.subtitle{
+font-size:12px;
+color:#94a3b8;
+margin-top:6px;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:25px;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:18px;
+margin-top:25px;
+}
+
+.card,.panel{
+background:#111c30;
+border:1px solid #26354d;
+border-radius:14px;
+padding:24px;
+}
+
+.card h3{
+font-size:14px;
+color:#94a3b8;
+}
+
+.number{
+font-size:32px;
+font-weight:bold;
+color:#38bdf8;
+}
+
+.panel{
+margin-top:25px;
+}
+
+button{
+background:#2563eb;
+color:white;
+border:none;
+padding:12px 20px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.logout{
+background:#b91c1c;
+}
+
+.status{
+color:#22c55e;
+}
+
+.notice{
+color:#94a3b8;
+line-height:1.7;
+}
+
+#app{
+display:none;
+}
+
+#loading{
+padding:50px;
+text-align:center;
+}
+
+@media(max-width:600px){
+
+.container{
+padding:15px;
+}
+
+.cards{
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:10px;
+}
+
+.card{
+padding:15px;
+}
+
+.number{
+font-size:22px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+Checking Client Account...
+</div>
+
+<div id="app">
+
+<header class="header">
+
+<div>
+
+<div class="logo">ADBUILDAGENCY</div>
+
+<div class="subtitle">
+CLIENT TRACKING DASHBOARD
+</div>
+
+</div>
+
+<button class="logout" onclick="logout()">
+Logout
+</button>
+
+</header>
+
+<main class="container">
+
+<h1 id="welcome">Welcome Client</h1>
+
+<p id="clientEmail"></p>
+
+<p class="status" id="accountStatus"></p>
+
+<div class="cards">
+
+<div class="card">
+<h3>Tracking Clicks</h3>
+<div class="number" id="clicks">—</div>
+</div>
+
+<div class="card">
+<h3>Telegram Join Requests</h3>
+<div class="number" id="joins">—</div>
+</div>
+
+<div class="card">
+<h3>Meta Events Sent</h3>
+<div class="number" id="conversions">—</div>
+</div>
+
+<div class="card">
+<h3>Account Status</h3>
+<div class="number" id="status">—</div>
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Telegram Tracking</h2>
+
+<p class="notice">
+Your Telegram tracking connection
+is pending setup.
+</p>
+
+</div>
+
+<div class="panel">
+
+<h2>Meta Conversion API</h2>
+
+<p class="notice">
+Your individual Meta Pixel and
+Conversion API connection is pending.
+</p>
+
+</div>
+
+<div class="panel">
+
+<h2>Tracking Links</h2>
+
+<p class="notice">
+Your personal tracking links will
+appear after configuration.
+</p>
+
+</div>
+
+<div class="panel">
+
+<h2>Account Information</h2>
+
+<p id="profileName"></p>
+<p id="profileEmail"></p>
+<p id="profileStatus"></p>
+
+<button onclick="checkClient()">
+Refresh Account
+</button>
+
+</div>
+
+</main>
+</div>
+
+<script>
+
+const SUPABASE_URL =
+"https://fcjkcdwrofpcehbkciwz.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_ijrCRASeh4LAZTUE10JgEA_kcjy_0LU";
+
+const ADMIN_ID =
+"b7bcfa03-00d3-4e00-bcf6-185ee07b7ca5";
+
+const supabaseClient = supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let checking = false;
+
+function setText(id,value){
+
+document.getElementById(id)
+.textContent = value;
+
+}
+
+function denyAccess(message){
+
+document.getElementById("app")
+.style.display = "none";
+
+document.getElementById("loading")
+.style.display = "block";
+
+setText("loading",message);
+
+}
+
+async function checkClient(){
+
+if(checking) return;
+
+checking = true;
+
+try{
+
+const {data,error} =
+await supabaseClient.auth.getUser();
+
+if(error || !data.user){
+
+window.location.replace("./index.html");
+return;
+
+}
+
+if(data.user.id === ADMIN_ID){
+
+window.location.replace("./dashboard.html");
+return;
+
+}
+
+const result = await supabaseClient
+.from("clients")
+.select("id,client_name,email,status")
+.eq("user_id",data.user.id)
+.maybeSingle();
+
+if(result.error){
+
+throw result.error;
+
+}
+
+const client = result.data;
+
+if(!client){
+
+denyAccess("Client account not found.");
+return;
+
+}
+
+if(client.status !== "active"){
+
+denyAccess(
+"Account inactive. Contact Adbuildagency."
+);
+
+return;
+
+}
+
+setText(
+"welcome",
+"Welcome, " + client.client_name
+);
+
+setText("clientEmail",client.email);
+
+setText(
+"accountStatus",
+"● Client Account Connected"
+);
+
+setText("status","Active");
+
+setText(
+"profileName",
+"Name: " + client.client_name
+);
+
+setText(
+"profileEmail",
+"Email: " + client.email
+);
+
+setText(
+"profileStatus",
+"Status: " + client.status
+);
+
+document.getElementById("loading")
+.style.display = "none";
+
+document.getElementById("app")
+.style.display = "block";
+
+}catch(error){
+
+denyAccess(
+"Connection Error: " +
+(error.message || error.code || "Unknown error")
+);
+
+}finally{
+
+checking = false;
+
+}
+
+}
+
+async function logout(){
+
+const {error} =
+await supabaseClient.auth.signOut();
+
+if(error){
+
+alert(error.message);
+return;
+
+}
+
+window.location.replace("./index.html");
+
+}
+
+supabaseClient.auth.onAuthStateChange(
+(event,session)=>{
+
+if(event === "SIGNED_OUT" || !session){
+
+denyAccess("Session expired.");
+
+window.location.replace("./index.html");
+
+}
+
+});
+
+checkClient();
+
+setInterval(checkClient,15000);
+
+</script>
+
+</body>
+</html>
