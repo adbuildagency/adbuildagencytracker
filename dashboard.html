@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Adbuildagency Dashboard</title>
+
+<title>Adbuildagency Smart Tracking</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -11,12 +12,14 @@
 *{
 box-sizing:border-box;
 }
+
 body{
 margin:0;
 font-family:Arial,sans-serif;
 background:#080f20;
 color:#fff;
 }
+
 .sidebar{
 width:240px;
 height:100vh;
@@ -25,17 +28,20 @@ background:#111c30;
 padding:22px;
 border-right:1px solid #26354d;
 }
+
 .logo{
 color:#38bdf8;
 font-size:20px;
 font-weight:bold;
 margin-bottom:8px;
 }
+
 .subtitle{
 color:#94a3b8;
 font-size:12px;
 margin-bottom:35px;
 }
+
 .menu{
 display:block;
 width:100%;
@@ -49,48 +55,59 @@ text-align:left;
 cursor:pointer;
 font-size:15px;
 }
+
 .menu:hover,.active{
 background:#2563eb;
 color:white;
 }
+
 .main{
 margin-left:240px;
 padding:30px;
 }
+
 .header{
 display:flex;
 justify-content:space-between;
 align-items:center;
 flex-wrap:wrap;
+gap:12px;
 }
+
 h1{
 font-size:26px;
 }
+
 .status{
 color:#38bdf8;
 font-size:13px;
 }
+
 .cards{
 display:grid;
 grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
 gap:18px;
 margin:25px 0;
 }
+
 .card{
 background:#111c30;
 border:1px solid #26354d;
 padding:24px;
 border-radius:14px;
 }
+
 .card h3{
 font-size:14px;
 color:#94a3b8;
 }
+
 .number{
 font-size:34px;
 font-weight:bold;
 color:#38bdf8;
 }
+
 .panel{
 background:#111c30;
 padding:24px;
@@ -99,20 +116,24 @@ border-radius:14px;
 margin-top:20px;
 overflow:auto;
 }
+
 table{
 width:100%;
 border-collapse:collapse;
 min-width:500px;
 }
+
 th,td{
 text-align:left;
 padding:15px;
 border-bottom:1px solid #26354d;
 }
+
 th{
 color:#94a3b8;
 font-size:13px;
 }
+
 button.primary{
 background:#2563eb;
 color:white;
@@ -121,52 +142,73 @@ border:0;
 border-radius:8px;
 cursor:pointer;
 }
+
 .notice{
 color:#94a3b8;
 line-height:1.7;
 }
+
 .section{
 display:none;
 }
+
 .section.show{
 display:block;
 }
+
 #app{
 display:none;
 }
+
 #loading{
 text-align:center;
 padding:50px;
 }
+
+#adminEmail,#lastUpdated{
+color:#94a3b8;
+font-size:13px;
+overflow-wrap:anywhere;
+}
+
 @media(max-width:700px){
+
 .sidebar{
 position:relative;
 width:100%;
 height:auto;
 }
+
 .main{
 margin-left:0;
 padding:16px;
 }
+
 .menu{
 display:inline-block;
 width:auto;
 font-size:12px;
 }
+
 }
 </style>
 </head>
 
 <body>
 
-<div id="loading">Checking login...</div>
+<div id="loading">
+Checking secure login...
+</div>
 
 <div id="app">
 
 <aside class="sidebar">
 
 <div class="logo">ADBUILDAGENCY</div>
-<div class="subtitle">SMART TRACKING SYSTEM</div>
+
+<div class="subtitle">
+SMART TRACKING SYSTEM
+</div>
 
 <button class="menu active"
 onclick="showPage('overview',this)">
@@ -204,117 +246,225 @@ Logout
 <main class="main">
 
 <div class="header">
+
 <h1>Tracking Dashboard</h1>
-<span class="status">● Setup Mode</span>
+
+<span class="status" id="status">
+Connecting...
+</span>
+
+<button class="primary"
+onclick="loadLiveData()">
+Refresh Data
+</button>
+
 </div>
 
 <p id="adminEmail"></p>
+
+<p id="lastUpdated"></p>
 
 <section id="overview" class="section show">
 
 <div class="cards">
 
 <div class="card">
-<h3>Total Clients</h3>
-<div class="number">—</div>
+<h3>Tracked Channels</h3>
+<div class="number" id="totalChannels">—</div>
 </div>
 
 <div class="card">
-<h3>Total Clicks</h3>
-<div class="number">—</div>
+<h3>Total Tracking Clicks</h3>
+<div class="number" id="totalClicks">—</div>
 </div>
 
 <div class="card">
 <h3>Telegram Join Requests</h3>
-<div class="number">—</div>
+<div class="number" id="totalJoins">—</div>
 </div>
 
 <div class="card">
-<h3>Meta Conversions</h3>
-<div class="number">—</div>
+<h3>Meta Events Sent</h3>
+<div class="number" id="totalConversions">—</div>
 </div>
 
 </div>
 
 <div class="panel">
-<h2>Client Overview</h2>
+
+<h2>Tracking Overview</h2>
 
 <table>
+
 <thead>
 <tr>
-<th>Client</th>
-<th>Clicks</th>
-<th>Requests</th>
-<th>Conversions</th>
+<th>Tracking Type</th>
+<th>Total</th>
 <th>Status</th>
 </tr>
 </thead>
+
 <tbody>
+
 <tr>
-<td colspan="5">
-No live data connected yet.
-</td>
+<td>Telegram Channels</td>
+<td id="tableChannels">—</td>
+<td id="channelStatus">Waiting</td>
 </tr>
+
+<tr>
+<td>Tracking Clicks</td>
+<td id="tableClicks">—</td>
+<td id="clickStatus">Waiting</td>
+</tr>
+
+<tr>
+<td>Telegram Join Requests</td>
+<td id="tableJoins">—</td>
+<td id="joinStatus">Waiting</td>
+</tr>
+
+<tr>
+<td>Meta Events Sent</td>
+<td id="tableConversions">—</td>
+<td id="metaStatus">Waiting</td>
+</tr>
+
 </tbody>
+
 </table>
 
 </div>
+
 </section>
 
 <section id="clients" class="section">
+
 <div class="panel">
+
 <h2>Client Management</h2>
 
 <button class="primary"
-onclick="alert('Client database setup pending')">
+onclick="alert('Client management setup pending')">
 + Add New Client
 </button>
 
 <p class="notice">
-Client database connection pending.
+Individual client accounts and dashboards
+will be available after client database setup.
 </p>
+
 </div>
+
 </section>
 
 <section id="telegram" class="section">
+
 <div class="panel">
+
 <h2>Telegram Tracking</h2>
-<p class="notice">
-Live join request reporting setup pending.
-</p>
+
+<div class="cards">
+
+<div class="card">
+<h3>Total Channels</h3>
+<div class="number" id="telegramChannels">—</div>
 </div>
+
+<div class="card">
+<h3>Total Join Requests</h3>
+<div class="number" id="telegramJoins">—</div>
+</div>
+
+</div>
+
+<p class="notice">
+Join requests are counted from recorded
+Telegram events, not approved memberships.
+</p>
+
+</div>
+
 </section>
 
 <section id="meta" class="section">
+
 <div class="panel">
+
 <h2>Meta Conversion Tracking</h2>
-<p class="notice">
-Client-wise Pixel and Conversion API
-reporting setup pending.
-</p>
+
+<div class="cards">
+
+<div class="card">
+<h3>Events Marked Sent</h3>
+<div class="number" id="metaSent">—</div>
 </div>
+
+<div class="card">
+<h3>Tracked Clicks Not Marked Sent</h3>
+<div class="number" id="metaPending">—</div>
+</div>
+
+</div>
+
+<p class="notice">
+Events marked sent are recorded by the backend.
+This is not Meta Ads Manager attribution data.
+</p>
+
+</div>
+
 </section>
 
 <section id="settings" class="section">
+
 <div class="panel">
+
 <h2>System Settings</h2>
+
 <p>Platform: Adbuildagency Tracker</p>
+
 <p>Authentication: Supabase</p>
+
 <p>Backend: Cloudflare Worker</p>
-<p>Version: 1.0</p>
+
+<p>Hosting: Vercel</p>
+
+<p>Auto Refresh: 15 Seconds</p>
+
+<p>Version: 1.1</p>
+
+<p>Access: Administrator Only</p>
+
 </div>
+
 </section>
 
 </main>
+
 </div>
 
 <script>
+
+/* SUPABASE CONFIGURATION */
 
 const SUPABASE_URL = "https://fcjkcdwrofpcehbkciwz.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_ijrCRASeh4LAZTUE10JgEA_kcjy_0LU";
 
+const ADMIN_ID =
+"b7bcfa03-00d3-4e00-bcf6-185ee07b7ca5";
+
 let supabaseClient;
+
+let refreshTimer;
+
+let loadingData = false;
+
+let authorized = false;
+
+
+/* SECURE ADMIN LOGIN */
 
 async function checkLogin(){
 
@@ -329,12 +479,26 @@ const {data,error} =
 await supabaseClient.auth.getUser();
 
 if(error || !data.user){
+
 window.location.replace("./index.html");
+
 return;
+
 }
 
+if(data.user.id !== ADMIN_ID){
+
+document.getElementById("loading")
+.textContent = "Access Denied: Administrator Only";
+
+return;
+
+}
+
+authorized = true;
+
 document.getElementById("adminEmail")
-.textContent = data.user.email;
+.textContent = "Admin: " + data.user.email;
 
 document.getElementById("loading")
 .style.display = "none";
@@ -342,20 +506,202 @@ document.getElementById("loading")
 document.getElementById("app")
 .style.display = "block";
 
+await loadLiveData();
+
+refreshTimer = setInterval(loadLiveData,15000);
+
 }catch(error){
 
 document.getElementById("loading")
-.textContent = "Connection error: " + error.message;
+.textContent = "Connection Error: " + error.message;
 
 }
 
 }
+
+
+/* UPDATE DASHBOARD TEXT */
+
+function setText(id,value){
+
+const element = document.getElementById(id);
+
+if(element){
+
+element.textContent = value;
+
+}
+
+}
+
+
+/* LIVE SUPABASE DATA */
+
+async function loadLiveData(){
+
+if(!authorized || loadingData) return;
+
+loadingData = true;
+
+const status = document.getElementById("status");
+
+status.textContent = "Refreshing...";
+
+status.style.color = "#38bdf8";
+
+try{
+
+const [channels,clicks,joins,conversions] =
+await Promise.all([
+
+supabaseClient
+.from("telegram_channels")
+.select("*",{count:"exact",head:true}),
+
+supabaseClient
+.from("tracking_clicks")
+.select("*",{count:"exact",head:true}),
+
+supabaseClient
+.from("telegram_events")
+.select("*",{count:"exact",head:true})
+.eq("event_type","join_request"),
+
+supabaseClient
+.from("tracking_clicks")
+.select("*",{count:"exact",head:true})
+.eq("sent",true)
+
+]);
+
+for(const result of [
+channels,clicks,joins,conversions
+]){
+
+if(result.error){
+
+throw result.error;
+
+}
+
+}
+
+const channelCount = channels.count ?? 0;
+
+const clickCount = clicks.count ?? 0;
+
+const joinCount = joins.count ?? 0;
+
+const conversionCount = conversions.count ?? 0;
+
+
+/* DASHBOARD COUNTS */
+
+setText("totalChannels",channelCount);
+
+setText("totalClicks",clickCount);
+
+setText("totalJoins",joinCount);
+
+setText("totalConversions",conversionCount);
+
+
+/* TABLE COUNTS */
+
+setText("tableChannels",channelCount);
+
+setText("tableClicks",clickCount);
+
+setText("tableJoins",joinCount);
+
+setText("tableConversions",conversionCount);
+
+
+/* TELEGRAM REPORT */
+
+setText("telegramChannels",channelCount);
+
+setText("telegramJoins",joinCount);
+
+
+/* META REPORT */
+
+setText("metaSent",conversionCount);
+
+setText(
+"metaPending",
+Math.max(0,clickCount-conversionCount)
+);
+
+
+/* CONNECTION STATUS */
+
+const statusIds = [
+"channelStatus",
+"clickStatus",
+"joinStatus",
+"metaStatus"
+];
+
+statusIds.forEach(id=>{
+
+const element = document.getElementById(id);
+
+element.textContent = "Connected";
+
+element.style.color = "#22c55e";
+
+});
+
+status.textContent = "● Database Connected";
+
+status.style.color = "#22c55e";
+
+setText(
+"lastUpdated",
+"Last Updated: " + new Date().toLocaleString()
+);
+
+}catch(error){
+
+status.textContent = "● Data Error: " + error.message;
+
+status.style.color = "#ef4444";
+
+[
+"channelStatus",
+"clickStatus",
+"joinStatus",
+"metaStatus"
+].forEach(id=>{
+
+setText(id,"Refresh Failed");
+
+document.getElementById(id)
+.style.color = "#ef4444";
+
+});
+
+console.error(error);
+
+}finally{
+
+loadingData = false;
+
+}
+
+}
+
+
+/* SIDEBAR NAVIGATION */
 
 function showPage(page,button){
 
 document.querySelectorAll(".section")
 .forEach(section=>{
+
 section.classList.remove("show");
+
 });
 
 document.getElementById(page)
@@ -363,12 +709,17 @@ document.getElementById(page)
 
 document.querySelectorAll(".menu")
 .forEach(item=>{
+
 item.classList.remove("active");
+
 });
 
 button.classList.add("active");
 
 }
+
+
+/* LOGOUT */
 
 async function logout(){
 
@@ -376,91 +727,26 @@ const {error} =
 await supabaseClient.auth.signOut();
 
 if(error){
+
 alert(error.message);
+
 return;
+
 }
+
+authorized = false;
+
+clearInterval(refreshTimer);
 
 window.location.replace("./index.html");
 
 }
 
+
+/* START APPLICATION */
+
 checkLogin();
-async function loadLiveData() {
 
-  const numbers = document.querySelectorAll(".number");
-  const status = document.querySelector(".status");
-
-  status.textContent = "● Loading data...";
-
-  try {
-
-    const [clicks, joins, leads] = await Promise.all([
-
-      supabaseClient
-        .from("tracking_clicks")
-        .select("*", { count: "exact", head: true }),
-
-      supabaseClient
-        .from("telegram_events")
-        .select("*", { count: "exact", head: true })
-        .eq("event_type", "join_request"),
-
-      supabaseClient
-        .from("tracking_clicks")
-        .select("*", { count: "exact", head: true })
-        .eq("sent", true)
-
-    ]);
-
-    for (const result of [clicks, joins, leads]) {
-      if (result.error) throw result.error;
-    }
-
-    numbers[0].textContent = "Pending";
-    numbers[1].textContent = clicks.count;
-    numbers[2].textContent = joins.count;
-    numbers[3].textContent = leads.count;
-
-    status.textContent = "● Database Connected";
-    status.style.color = "#22c55e";
-
-  } catch (error) {
-
-    status.textContent = "● Data Error: " + error.message;
-    status.style.color = "#ef4444";
-
-  }
-
-}
-
-async function startDashboard() {
-
-  await checkLogin();
-
-  if (!supabaseClient) return;
-
-  const { data, error } =
-    await supabaseClient.auth.getUser();
-
-  if (error || !data.user) return;
-
-  if (data.user.id !==
-    "b7bcfa03-00d3-4e00-bcf6-185ee07b7ca5") {
-
-    document.getElementById("app").style.display = "none";
-    document.getElementById("loading").style.display = "block";
-    document.getElementById("loading").textContent = "Access Denied";
-    return;
-
-  }
-
-  await loadLiveData();
-
-  setInterval(loadLiveData, 15000);
-
-}
-
-startDashboard();
 </script>
 
 </body>
