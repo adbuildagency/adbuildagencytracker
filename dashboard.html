@@ -385,7 +385,82 @@ window.location.replace("./index.html");
 }
 
 checkLogin();
+async function loadLiveData() {
 
+  const numbers = document.querySelectorAll(".number");
+  const status = document.querySelector(".status");
+
+  status.textContent = "● Loading data...";
+
+  try {
+
+    const [clicks, joins, leads] = await Promise.all([
+
+      supabaseClient
+        .from("tracking_clicks")
+        .select("*", { count: "exact", head: true }),
+
+      supabaseClient
+        .from("telegram_events")
+        .select("*", { count: "exact", head: true })
+        .eq("event_type", "join_request"),
+
+      supabaseClient
+        .from("tracking_clicks")
+        .select("*", { count: "exact", head: true })
+        .eq("sent", true)
+
+    ]);
+
+    for (const result of [clicks, joins, leads]) {
+      if (result.error) throw result.error;
+    }
+
+    numbers[0].textContent = "Pending";
+    numbers[1].textContent = clicks.count;
+    numbers[2].textContent = joins.count;
+    numbers[3].textContent = leads.count;
+
+    status.textContent = "● Database Connected";
+    status.style.color = "#22c55e";
+
+  } catch (error) {
+
+    status.textContent = "● Data Error: " + error.message;
+    status.style.color = "#ef4444";
+
+  }
+
+}
+
+async function startDashboard() {
+
+  await checkLogin();
+
+  if (!supabaseClient) return;
+
+  const { data, error } =
+    await supabaseClient.auth.getUser();
+
+  if (error || !data.user) return;
+
+  if (data.user.id !==
+    "b7bcfa03-00d3-4e00-bcf6-185ee07b7ca5") {
+
+    document.getElementById("app").style.display = "none";
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("loading").textContent = "Access Denied";
+    return;
+
+  }
+
+  await loadLiveData();
+
+  setInterval(loadLiveData, 15000);
+
+}
+
+startDashboard();
 </script>
 
 </body>
