@@ -760,6 +760,201 @@ refreshTimer =
 setInterval(checkClient,15000);
 
 </script>
+<script>
+(() => {
+  const worker =
+    "https://little-scene-771f.amitmrkumar23.workers.dev";
 
+  const link = document.getElementById("trackingLink");
+  const panel = link.closest(".setup-item");
+  const actions = panel.querySelector(".actions");
+  const buttons = actions.querySelectorAll("button");
+
+  const select = document.createElement("select");
+  select.style.cssText =
+    "width:100%;padding:14px;background:#080f20;color:white;border:1px solid #334155;border-radius:8px;margin:12px 0";
+
+  const label = document.createElement("label");
+  label.textContent = "Select Telegram Channel";
+
+  panel.insertBefore(label, panel.firstChild);
+  label.after(select);
+
+  const message = panel.querySelector(".orange");
+  const notice = panel.querySelector(".notice");
+
+  message.textContent = "Loading channels...";
+  notice.textContent =
+    "Select your channel to generate landing page HTML.";
+
+  let generatedHTML = "";
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c]);
+  }
+
+  async function loadChannels() {
+    buttons[0].disabled = true;
+    buttons[1].disabled = true;
+    select.replaceChildren();
+
+    try {
+      const { data, error } =
+        await supabaseClient.rpc("get_client_setup");
+
+      if (error) throw error;
+
+      const rows = Array.isArray(data)
+        ? data : data ? [data] : [];
+
+      const seen = new Set();
+
+      rows.forEach(row => {
+        const id = row.channel_id;
+        const active =
+          row.channel_is_active ??
+          row.channel_active ??
+          row.telegram_active;
+
+        if (!id || active !== true || seen.has(id)) return;
+
+        seen.add(id);
+
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent =
+          row.chat_title ||
+          row.channel_name ||
+          "Telegram Channel";
+
+        select.appendChild(option);
+      });
+
+      buttons[0].disabled = !select.options.length;
+
+      message.textContent = select.options.length
+        ? "Channel available"
+        : "No active channel ID returned";
+
+    } catch (error) {
+      message.textContent = "Channel loading failed";
+    }
+  }
+
+  buttons[0].textContent = "Generate Tracking Link";
+
+  buttons[0].onclick = () => {
+    if (!authorized || !select.value) return;
+
+    const channel = select.value;
+
+    const name = escapeHTML(
+      document.getElementById("landingName").value ||
+      "Join Telegram"
+    );
+
+    link.value = worker + "/join";
+
+    generatedHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${name}</title>
+<style>
+body{
+background:#080f20;
+color:white;
+font-family:Arial;
+text-align:center;
+padding:50px 20px;
+}
+button{
+background:#229ED9;
+color:white;
+padding:18px 35px;
+border:0;
+border-radius:12px;
+font-size:20px;
+cursor:pointer;
+}
+</style>
+</head>
+<body>
+<h1>${name}</h1>
+<p>Join our Telegram channel</p>
+
+<form method="POST" action="${worker}/join">
+<input type="hidden" name="channel_id" value="${escapeHTML(channel)}">
+<input type="hidden" name="fbclid" id="fbclid">
+<input type="hidden" name="fbc" id="fbc">
+<input type="hidden" name="fbp" id="fbp">
+<button type="submit">Join Telegram</button>
+</form>
+
+<script>
+const params = new URLSearchParams(location.search);
+const cookie = name => {
+  const item = document.cookie.split("; ")
+    .find(v => v.startsWith(name + "="));
+  return item ? item.slice(name.length + 1) : "";
+};
+document.getElementById("fbclid").value =
+  params.get("fbclid") || "";
+document.getElementById("fbc").value =
+  cookie("_fbc");
+document.getElementById("fbp").value =
+  cookie("_fbp");
+<\/script>
+</body>
+</html>`;
+
+    buttons[1].disabled = false;
+    message.textContent = "Landing page HTML generated";
+    notice.textContent =
+      "Copy HTML and publish it. The tracking endpoint requires POST.";
+  };
+
+  buttons[1].onclick = async () => {
+    if (!authorized || !generatedHTML) return;
+
+    try {
+      await navigator.clipboard.writeText(generatedHTML);
+      message.textContent = "HTML copied successfully";
+    } catch {
+      message.textContent = "Clipboard unavailable";
+    }
+  };
+
+  select.onchange = () => {
+    generatedHTML = "";
+    link.value = "";
+    buttons[1].disabled = true;
+  };
+
+  const observer = new MutationObserver(() => {
+    if (authorized) {
+      observer.disconnect();
+      loadChannels();
+    }
+  });
+
+  observer.observe(document.getElementById("app"), {
+    attributes: true,
+    attributeFilter: ["style"]
+  });
+
+  if (authorized) {
+    observer.disconnect();
+    loadChannels();
+  }
+})();
+</script>
 </body>
 </html>
