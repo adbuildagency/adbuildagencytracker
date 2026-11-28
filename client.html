@@ -3,23 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Adbuildagency Client Dashboard</title>
-
+<title>Adbuildagency Smart Tracker</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{
-box-sizing:border-box;
-}
-
+*{box-sizing:border-box}
 body{
 margin:0;
 font-family:Arial,sans-serif;
 background:#080f20;
-color:white;
+color:#fff;
 }
-
 .header{
 background:#111c30;
 padding:22px;
@@ -27,140 +21,133 @@ border-bottom:1px solid #26354d;
 display:flex;
 justify-content:space-between;
 align-items:center;
-gap:15px;
 flex-wrap:wrap;
+gap:15px;
 }
-
 .logo{
-font-size:22px;
+font-size:24px;
 font-weight:bold;
 color:#38bdf8;
 }
-
 .subtitle{
 font-size:12px;
 color:#94a3b8;
 margin-top:6px;
 }
-
 .container{
-max-width:1200px;
+max-width:1250px;
 margin:auto;
-padding:25px;
+padding:24px;
 }
-
 .cards{
 display:grid;
-grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-gap:18px;
-margin-top:25px;
+grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+gap:16px;
+margin-top:24px;
 }
-
 .card,.panel{
 background:#111c30;
 border:1px solid #26354d;
 border-radius:14px;
-padding:24px;
+padding:22px;
 }
-
 .card h3{
 font-size:14px;
 color:#94a3b8;
 }
-
 .number{
 font-size:32px;
 font-weight:bold;
 color:#38bdf8;
 }
-
 .panel{
-margin-top:25px;
+margin-top:24px;
 overflow:auto;
 }
-
 button{
 background:#2563eb;
 color:white;
-border:none;
+border:0;
 padding:12px 20px;
 border-radius:8px;
 cursor:pointer;
+font-weight:bold;
 }
-
-button:hover{
-opacity:.85;
+button:hover{opacity:.85}
+button:disabled{
+opacity:.45;
+cursor:not-allowed;
 }
-
-.logout{
-background:#b91c1c;
-}
-
-.status{
-color:#22c55e;
-}
-
+.logout{background:#b91c1c}
+.green{color:#22c55e}
+.orange{color:#fbbf24}
+.red{color:#ef4444}
 .notice{
 color:#94a3b8;
+font-size:14px;
 line-height:1.7;
 }
-
-#app{
-display:none;
+.actions{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
 }
-
+#app{display:none}
 #loading{
 padding:50px;
 text-align:center;
 }
-
-#lastUpdated{
-color:#94a3b8;
-font-size:13px;
-}
-
 table{
 width:100%;
 border-collapse:collapse;
-min-width:550px;
+min-width:600px;
 }
-
 th,td{
 padding:15px;
 text-align:left;
 border-bottom:1px solid #26354d;
 }
-
 th{
 color:#94a3b8;
 font-size:13px;
 }
-
-.actions{
-display:flex;
-gap:12px;
-flex-wrap:wrap;
+.setup-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:18px;
 }
-
+.setup-item{
+background:#0b1426;
+border:1px solid #26354d;
+padding:18px;
+border-radius:12px;
+margin-top:12px;
+overflow-wrap:anywhere;
+}
+label{
+display:block;
+color:#94a3b8;
+font-size:13px;
+margin-bottom:8px;
+}
+input,textarea{
+width:100%;
+padding:13px;
+background:#080f20;
+border:1px solid #334155;
+color:white;
+border-radius:8px;
+margin:8px 0 15px;
+}
+h2{font-size:20px}
 @media(max-width:600px){
-
-.container{
-padding:15px;
-}
-
+.container{padding:14px}
 .cards{
 grid-template-columns:repeat(2,minmax(0,1fr));
 gap:10px;
 }
-
-.card{
-padding:15px;
-}
-
-.number{
-font-size:22px;
-}
-
+.card,.panel{padding:15px}
+.number{font-size:24px}
 }
 </style>
 </head>
@@ -174,44 +161,29 @@ Checking Client Account...
 <div id="app">
 
 <header class="header">
-
 <div>
 <div class="logo">ADBUILDAGENCY</div>
 <div class="subtitle">
-CLIENT TRACKING DASHBOARD
+SMART TRACKER • CLIENT DASHBOARD
 </div>
 </div>
-
 <div class="actions">
-
-<button onclick="checkClient()">
-Refresh Data
-</button>
-
-<button class="logout" onclick="logout()">
-Logout
-</button>
-
+<button onclick="checkClient()">Refresh</button>
+<button class="logout" onclick="logout()">Logout</button>
 </div>
-
 </header>
 
 <main class="container">
 
 <h1 id="welcome">Welcome Client</h1>
-
 <p id="clientEmail"></p>
-
-<p class="status" id="accountStatus">
-Connecting...
-</p>
-
-<p id="lastUpdated"></p>
+<p class="green" id="accountStatus">Connecting...</p>
+<p class="notice" id="lastUpdated"></p>
 
 <div class="cards">
 
 <div class="card">
-<h3>Tracking Clicks</h3>
+<h3>Total Tracking Clicks</h3>
 <div class="number" id="clicks">—</div>
 </div>
 
@@ -232,82 +204,110 @@ Connecting...
 
 </div>
 
-<div class="panel">
-
-<h2>Telegram Tracking</h2>
-
+<section class="panel">
+<h2>Live Tracking Analytics</h2>
 <p class="notice" id="telegramStatus">
-Loading your channels...
+Loading channels...
 </p>
 
 <table>
-
 <thead>
 <tr>
-<th>Channel Name</th>
+<th>Telegram Channel</th>
 <th>Clicks</th>
 <th>Join Requests</th>
 <th>Meta Events Sent</th>
 </tr>
 </thead>
-
-<tbody id="channelTable">
-<tr>
-<td colspan="4">Loading...</td>
-</tr>
-</tbody>
-
+<tbody id="channelTable"></tbody>
 </table>
 
 <p class="notice">
-Join requests are recorded requests,
-not approved memberships.
+Join requests are not approved memberships.
+</p>
+</section>
+
+<section class="panel">
+<h2>Telegram & Meta Pixel Configuration</h2>
+
+<p class="notice" id="setupStatus">
+Loading configuration...
 </p>
 
-</div>
+<div id="setupList" class="setup-grid"></div>
 
-<div class="panel">
+<p class="notice">
+Configuration status does not confirm live
+Telegram webhook or Meta API connectivity.
+</p>
+</section>
 
+<section class="panel">
 <h2>Meta Conversion API</h2>
 
-<p>Recorded Events Sent:
-<strong id="metaTotal">—</strong>
+<div class="setup-item">
+<label>Recorded Meta Events Sent</label>
+<div class="number" id="metaTotal">—</div>
+</div>
+
+<p class="notice">
+These events are marked sent by the backend.
+Meta Ads Manager attribution may differ.
 </p>
 
 <p class="notice">
-Events marked sent by the tracking backend.
-Meta Ads Manager attribution and individual
-Pixel configuration are not verified here.
+API access tokens are managed securely
+on the backend, never in public HTML.
 </p>
+</section>
 
+<section class="panel">
+<h2>Landing Page Setup</h2>
+
+<div class="setup-item">
+<label>Landing Page Name</label>
+<input id="landingName"
+placeholder="Enter landing page name"
+maxlength="100">
+
+<label>Landing Page URL</label>
+<input id="landingUrl"
+type="url"
+placeholder="https://yourwebsite.com">
+
+<label>Client Tracking Link</label>
+<input id="trackingLink"
+readonly
+placeholder="Backend routing pending">
+
+<div class="actions">
+<button disabled>
+Generate Tracking Link
+</button>
+<button disabled>
+Copy HTML Code
+</button>
 </div>
 
-<div class="panel">
-
-<h2>Tracking Links</h2>
+<p class="orange">
+Multi-client tracking routing pending.
+</p>
 
 <p class="notice">
-Personal tracking link management
-will be available after configuration.
+Link generation will be enabled after
+the Worker supports verified client
+and channel routing.
 </p>
-
 </div>
+</section>
 
-<div class="panel">
-
+<section class="panel">
 <h2>Account Information</h2>
-
 <p id="profileName"></p>
 <p id="profileEmail"></p>
 <p id="profileStatus"></p>
-
-<p>Auto Refresh: 15 Seconds</p>
-
-<button onclick="checkClient()">
-Refresh Account
-</button>
-
-</div>
+<p class="notice">Auto Refresh: 15 Seconds</p>
+</section>
 
 </main>
 </div>
@@ -330,35 +330,29 @@ SUPABASE_KEY
 
 let checking = false;
 let authorized = false;
-let refreshTimer;
 let signingOut = false;
+let refreshTimer;
 
 function setText(id,value){
-
-const element = document.getElementById(id);
-
-if(element){
-element.textContent = value;
-}
-
+const el = document.getElementById(id);
+if(el) el.textContent = value;
 }
 
 function clearTracking(){
-
 ["clicks","joins","conversions","metaTotal"]
 .forEach(id=>setText(id,"—"));
 
 document.getElementById("channelTable")
 .replaceChildren();
 
-setText("lastUpdated","");
+document.getElementById("setupList")
+.replaceChildren();
 
+setText("lastUpdated","");
 }
 
 function denyAccess(message){
-
 authorized = false;
-
 clearTracking();
 
 document.getElementById("app")
@@ -368,31 +362,30 @@ document.getElementById("loading")
 .style.display = "block";
 
 setText("loading",message);
-
 }
 
 function addTableMessage(message){
-
 const tbody =
 document.getElementById("channelTable");
 
 tbody.replaceChildren();
 
 const row = document.createElement("tr");
-
 const cell = document.createElement("td");
 
 cell.colSpan = 4;
-
 cell.textContent = message;
 
 row.appendChild(cell);
-
 tbody.appendChild(row);
-
 }
 
-/* CLIENT LIVE TRACKING */
+function safeNumber(value){
+const n = Number(value);
+return Number.isFinite(n) ? n : 0;
+}
+
+/* LIVE TRACKING */
 
 async function loadTracking(){
 
@@ -406,16 +399,13 @@ await supabaseClient.rpc(
 );
 
 if(!authorized || signingOut) return;
+if(error) throw error;
 
-if(error){
-throw error;
-}
+const channels = Array.isArray(data) ? data : [];
 
-const channels = data || [];
-
-let totalClicks = 0;
-let totalJoins = 0;
-let totalConversions = 0;
+let clicks = 0;
+let joins = 0;
+let conversions = 0;
 
 const tbody =
 document.getElementById("channelTable");
@@ -424,112 +414,190 @@ tbody.replaceChildren();
 
 channels.forEach(channel=>{
 
-const clicks =
-Number(channel.total_clicks || 0);
+const c = safeNumber(channel.total_clicks);
+const j = safeNumber(channel.join_requests);
+const m = safeNumber(channel.meta_events_sent);
 
-const joins =
-Number(channel.join_requests || 0);
-
-const conversions =
-Number(channel.meta_events_sent || 0);
-
-totalClicks += clicks;
-
-totalJoins += joins;
-
-totalConversions += conversions;
+clicks += c;
+joins += j;
+conversions += m;
 
 const row = document.createElement("tr");
 
 [
 channel.chat_title || "Telegram Channel",
-clicks,
-joins,
-conversions
+c,j,m
 ].forEach(value=>{
-
 const cell = document.createElement("td");
-
 cell.textContent = value;
-
 row.appendChild(cell);
-
 });
 
 tbody.appendChild(row);
 
 });
 
-setText("clicks",totalClicks);
-
-setText("joins",totalJoins);
-
-setText("conversions",totalConversions);
-
-setText("metaTotal",totalConversions);
+setText("clicks",clicks);
+setText("joins",joins);
+setText("conversions",conversions);
+setText("metaTotal",conversions);
 
 if(channels.length === 0){
 
-addTableMessage(
-"No active Telegram channels assigned."
-);
+addTableMessage("No active channels assigned.");
 
-setText(
-"telegramStatus",
-"Channel connection pending."
-);
+setText("telegramStatus",
+"Channel configuration pending.");
 
 }else{
 
-setText(
-"telegramStatus",
-"● " + channels.length +
-" Telegram channel(s) connected"
-);
+setText("telegramStatus",
+channels.length + " active channel(s) assigned");
 
 }
 
-setText(
-"accountStatus",
-"● Client Tracking Connected"
-);
-
-document.getElementById("accountStatus")
-.style.color = "#22c55e";
-
-setText(
-"lastUpdated",
-"Last Updated: " +
-new Date().toLocaleString()
-);
+setText("lastUpdated",
+"Last Updated: " + new Date().toLocaleString());
 
 }catch(error){
 
-clearTracking();
+["clicks","joins","conversions","metaTotal"]
+.forEach(id=>setText(id,"—"));
 
 addTableMessage("Unable to load tracking data.");
 
-setText(
-"telegramStatus",
-"Tracking refresh failed."
-);
+setText("telegramStatus","Tracking refresh failed.");
 
-setText(
-"accountStatus",
-"Tracking Error: " +
-(error.message || "Unknown error")
-);
-
-document.getElementById("accountStatus")
-.style.color = "#ef4444";
-
-console.error(error);
+console.error(error.message);
 
 }
 
 }
 
-/* SECURE CLIENT LOGIN */
+/* CLIENT CONFIGURATION */
+
+function addField(parent,label,value){
+
+const title = document.createElement("label");
+title.textContent = label;
+
+const text = document.createElement("p");
+text.textContent = value ?? "Not available";
+
+parent.appendChild(title);
+parent.appendChild(text);
+
+}
+
+function configStatus(value){
+
+if(value === true) return "Active";
+if(value === false) return "Inactive";
+
+return "Not verified";
+
+}
+
+async function loadSetup(){
+
+if(!authorized || signingOut) return;
+
+const list =
+document.getElementById("setupList");
+
+try{
+
+const {data,error} =
+await supabaseClient.rpc("get_client_setup");
+
+if(!authorized || signingOut) return;
+if(error) throw error;
+
+const rows = Array.isArray(data)
+? data
+: data ? [data] : [];
+
+list.replaceChildren();
+
+if(!rows.length){
+
+setText("setupStatus",
+"No configuration assigned. Contact administrator.");
+
+return;
+
+}
+
+rows.forEach(item=>{
+
+const box = document.createElement("div");
+box.className = "setup-item";
+
+addField(
+box,
+"Telegram Channel",
+item.chat_title ??
+item.channel_name ??
+item.channel_title
+);
+
+addField(
+box,
+"Telegram Channel ID",
+item.chat_id ??
+item.telegram_chat_id ??
+item.telegram_channel_id
+);
+
+addField(
+box,
+"Channel Configuration",
+configStatus(
+item.channel_is_active ??
+item.channel_active ??
+item.telegram_active
+)
+);
+
+addField(
+box,
+"Meta Pixel ID",
+item.pixel_id ??
+item.meta_pixel_id ??
+"Not configured"
+);
+
+addField(
+box,
+"Meta Configuration",
+configStatus(
+item.meta_is_active ??
+item.meta_active ??
+item.pixel_active
+)
+);
+
+list.appendChild(box);
+
+});
+
+setText("setupStatus",
+"Assigned configurations: " + rows.length);
+
+}catch(error){
+
+list.replaceChildren();
+
+setText("setupStatus",
+"Unable to load client configuration.");
+
+console.error(error.message);
+
+}
+
+}
+
+/* CLIENT LOGIN */
 
 async function checkClient(){
 
@@ -556,6 +624,8 @@ return;
 
 if(data.user.id === ADMIN_ID){
 
+denyAccess("Opening admin dashboard.");
+
 window.location.replace("./dashboard.html");
 
 return;
@@ -569,10 +639,7 @@ const result = await supabaseClient
 .maybeSingle();
 
 if(signingOut) return;
-
-if(result.error){
-throw result.error;
-}
+if(result.error) throw result.error;
 
 const client = result.data;
 
@@ -586,9 +653,7 @@ return;
 
 if(client.status !== "active"){
 
-denyAccess(
-"Account inactive. Contact Adbuildagency."
-);
+denyAccess("Account inactive. Contact Adbuildagency.");
 
 return;
 
@@ -596,34 +661,21 @@ return;
 
 authorized = true;
 
-setText(
-"welcome",
-"Welcome, " + client.client_name
-);
+setText("welcome",
+"Welcome, " + client.client_name);
 
 setText("clientEmail",client.email);
-
-setText(
-"accountStatus",
-"● Client Account Connected"
-);
-
+setText("accountStatus","● Client Account Active");
 setText("status","Active");
 
-setText(
-"profileName",
-"Name: " + client.client_name
-);
+setText("profileName",
+"Name: " + client.client_name);
 
-setText(
-"profileEmail",
-"Email: " + client.email
-);
+setText("profileEmail",
+"Email: " + client.email);
 
-setText(
-"profileStatus",
-"Status: " + client.status
-);
+setText("profileStatus",
+"Status: " + client.status);
 
 document.getElementById("loading")
 .style.display = "none";
@@ -631,14 +683,16 @@ document.getElementById("loading")
 document.getElementById("app")
 .style.display = "block";
 
-await loadTracking();
+await Promise.all([
+loadTracking(),
+loadSetup()
+]);
 
 }catch(error){
 
-denyAccess(
-"Connection Error: " +
-(error.message || error.code || "Unknown error")
-);
+denyAccess("Unable to verify client account.");
+
+console.error(error.message);
 
 }finally{
 
@@ -653,7 +707,6 @@ checking = false;
 async function logout(){
 
 signingOut = true;
-
 authorized = false;
 
 clearInterval(refreshTimer);
@@ -667,11 +720,12 @@ if(error){
 
 signingOut = false;
 
-alert(error.message);
+alert("Logout failed. Please retry.");
 
 await checkClient();
 
-refreshTimer = setInterval(checkClient,15000);
+refreshTimer =
+setInterval(checkClient,15000);
 
 return;
 
@@ -681,15 +735,12 @@ window.location.replace("./index.html");
 
 }
 
-/* SESSION SECURITY */
-
 supabaseClient.auth.onAuthStateChange(
 (event,session)=>{
 
 if(event === "SIGNED_OUT"){
 
 signingOut = true;
-
 authorized = false;
 
 clearInterval(refreshTimer);
@@ -700,13 +751,13 @@ window.location.replace("./index.html");
 
 }
 
-});
-
-/* START APPLICATION */
+}
+);
 
 checkClient();
 
-refreshTimer = setInterval(checkClient,15000);
+refreshTimer =
+setInterval(checkClient,15000);
 
 </script>
 
