@@ -1263,6 +1263,155 @@ window.location.replace("./index.html");
 checkLogin();
 
 </script>
+<script>
+(() => {
+const worker = "https://little-scene-771f.amitmrkumar23.workers.dev";
 
+const menu = document.createElement("button");
+menu.className = "menu";
+menu.textContent = "Landing Page Builder";
+menu.onclick = () => {
+  showPage("builder", menu);
+  loadBuilderChannels();
+};
+
+const sidebar = document.querySelector(".sidebar");
+sidebar.insertBefore(menu, sidebar.lastElementChild);
+
+const section = document.createElement("section");
+section.id = "builder";
+section.className = "section";
+
+section.innerHTML = `
+<div class="panel">
+<h2>Landing Page Builder</h2>
+
+<label>Landing Page Name</label>
+<input id="builderName" placeholder="Enter page name">
+
+<label>Select Telegram Channel</label>
+<select id="builderChannel" style="width:100%;padding:14px;margin:12px 0;background:#080f20;color:white"></select>
+
+<button class="primary" id="builderGenerate">
+Generate HTML
+</button>
+
+<button class="primary" id="builderCopy" disabled>
+Copy HTML Code
+</button>
+
+<p id="builderMessage"></p>
+
+<textarea id="builderOutput" readonly style="width:100%;height:220px;background:#080f20;color:white;margin-top:15px"></textarea>
+</div>`;
+
+document.querySelector(".main").appendChild(section);
+
+async function loadBuilderChannels(){
+  if(!authorized) return;
+
+  const select = document.getElementById("builderChannel");
+  const generate = document.getElementById("builderGenerate");
+  generate.disabled = true;
+  select.replaceChildren();
+
+  const {data,error} = await supabaseClient
+    .from("telegram_channels")
+    .select("id,chat_id,client_id,is_active")
+    .eq("is_active",true);
+
+  if(error){
+    setText("builderMessage",error.message);
+    return;
+  }
+
+  (data || []).filter(c => c.client_id).forEach(c => {
+    const option = document.createElement("option");
+    option.value = c.id;
+    option.textContent = c.chat_id;
+    select.appendChild(option);
+  });
+
+  generate.disabled = !select.options.length;
+
+  setText("builderMessage",select.options.length
+    ? "Select your Telegram channel"
+    : "No active mapped channels found");
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+document.getElementById("builderGenerate").onclick = () => {
+  if(!authorized) return;
+
+  const name = escapeHTML(
+    document.getElementById("builderName").value || "Join Telegram"
+  );
+
+  const channel = escapeHTML(
+    document.getElementById("builderChannel").value
+  );
+
+  if(!channel) return;
+
+  document.getElementById("builderOutput").value = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${name}</title>
+<style>
+body{background:#080f20;color:white;text-align:center;font-family:Arial;padding:60px 20px}
+button{background:#229ED9;color:white;border:0;padding:18px 40px;border-radius:12px;font-size:20px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>${name}</h1>
+<p>Join our Telegram Channel</p>
+<form method="POST" action="${worker}/join">
+<input type="hidden" name="channel_id" value="${channel}">
+<input type="hidden" name="fbclid" id="fbclid">
+<input type="hidden" name="fbc" id="fbc">
+<input type="hidden" name="fbp" id="fbp">
+<button type="submit">Join Telegram</button>
+</form>
+<script>
+const params = new URLSearchParams(location.search);
+const cookie = name => {
+  const item = document.cookie.split("; ").find(v=>v.startsWith(name+"="));
+  return item ? item.slice(name.length+1) : "";
+};
+document.getElementById("fbclid").value = params.get("fbclid") || "";
+document.getElementById("fbc").value = cookie("_fbc");
+document.getElementById("fbp").value = cookie("_fbp");
+<\/script>
+</body>
+</html>`;
+
+  document.getElementById("builderCopy").disabled = false;
+  setText("builderMessage","HTML generated successfully");
+};
+
+document.getElementById("builderCopy").onclick = async () => {
+  if(!authorized) return;
+  try{
+    await navigator.clipboard.writeText(
+      document.getElementById("builderOutput").value
+    );
+    setText("builderMessage","HTML copied successfully");
+  }catch{
+    setText("builderMessage","Copy manually from the text box");
+  }
+};
+})();
+</script>
 </body>
 </html>
