@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mjj</title>
+<style>
+body{background:#080f20;color:white;text-align:center;font-family:Arial;padding:60px 20px}
+button{background:#229ED9;color:white;border:0;padding:18px 40px;border-radius:12px;font-size:20px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>mjj</h1>
+<p>Join our Telegram Channel</p>
+<form method="POST" action="https://little-scene-771f.amitmrkumar23.workers.dev/join">
+<input type="hidden" name="channel_id" value="cc346abb-06bc-48e0-96fb-16694d17a26d">
+<input type="hidden" name="fbclid" id="fbclid">
+<input type="hidden" name="fbc" id="fbc">
+<input type="hidden" name="fbp" id="fbp">
+<button type="submit">Join Telegram</button>
+</form>
+<script>
+const params = new URLSearchParams(location.search);
+const cookie = name => {
+  const item = document.cookie.split("; ").find(v=>v.startsWith(name+"="));
+  return item ? item.slice(name.length+1) : "";
+};
+document.getElementById("fbclid").value = params.get("fbclid") || "";
+document.getElementById("fbc").value = cookie("_fbc");
+document.getElementById("fbp").value = cookie("_fbp");
+</script>
+</body>
+</html>
